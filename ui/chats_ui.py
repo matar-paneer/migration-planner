@@ -2024,7 +2024,7 @@ class ChatMigrationEstimatorTool(ctk.CTk):
         "assignedPlans/any(c:c/service eq 'TeamspaceAPI' and c/capabilityStatus eq 'Enabled')"
     )
     url = (
-        f"{GRAPH_BASE_URL}/users"
+        f"{get_cloud_profile().graph_base_url}/users"
         f"?$filter={filter_query}"
         "&$select=id,userPrincipalName"
         "&$top=999"
@@ -2066,6 +2066,7 @@ class ChatMigrationEstimatorTool(ctk.CTk):
     if not emails:
       return []
     resolved = []
+    graph_base_url = get_cloud_profile().graph_base_url
     if url is None:
       url = (
           "{GRAPH_BASE_URL}/users?$filter=userPrincipalName eq"
@@ -2081,7 +2082,7 @@ class ChatMigrationEstimatorTool(ctk.CTk):
       h = {"Authorization": f"Bearer {t}", "ConsistencyLevel": "eventual"}
       try:
         cln = email.replace("'", "''")
-        u = url.format(GRAPH_BASE_URL=GRAPH_BASE_URL, cln=cln)
+        u = url.format(GRAPH_BASE_URL=graph_base_url, cln=cln)
         r = s.get(u, headers=h)
         if r.status_code == 200 and r.json().get("value"):
           return r.json()["value"][0]
